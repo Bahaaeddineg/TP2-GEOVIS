@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Algerian Wilayas | ArcGIS + D3.js</title>
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+  <!-- ArcGIS Maps SDK CSS -->
+  <link rel="stylesheet" href="https://js.arcgis.com/5.2/@arcgis/core/assets/esri/themes/light/main.css">
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- D3.js -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+
+  <!-- Data (plain scripts, so the app also works without a web server) -->
+  <script src="js/boundaries.js"></script>
+  <script src="js/data.js"></script>
+</head>
+
+<body>
+  <div class="app" id="app" data-tab="share">
+
+    <!-- 1. Header: one message at a time -->
+    <header class="top">
+      <div class="titles">
+        <p class="eyebrow">Algerian wilayas · illustrative data</p>
+        <h1 id="headline" aria-live="polite">Population and unemployment by wilaya</h1>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Indicator">
+          <button type="button" data-metric="population" aria-pressed="true">Population</button>
+          <button type="button" data-metric="unemployment" aria-pressed="false">Unemployment</button>
+        </div>
+        <button type="button" class="tool" id="lensBtn" aria-pressed="false" title="Fisheye lens on the map (L)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>Lens
+        </button>
+        <button type="button" class="tool" id="resetBtn" title="Back to the overview (Esc)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5M4 3v3.5h3.5"/></svg>Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Map: WHERE -->
+    <section class="panel map-panel">
+      <div class="panel-h">
+        <h2>Where</h2>
+        <div class="legend" id="mapLegend"></div>
+      </div>
+      <div class="map-wrap" id="mapWrap">
+        <div id="viewDiv"></div>
+        <svg id="overlay" aria-label="Wilaya symbols"></svg>
+        <p class="credit">Boundaries: geoBoundaries / © OpenStreetMap (ODbL)</p>
+      </div>
+    </section>
+
+    <!-- Phone only: one chart at a time -->
+    <nav class="tabs" aria-label="Charts">
+      <button type="button" data-tab="share">Share</button>
+      <button type="button" data-tab="rank">Ranking</button>
+      <button type="button" data-tab="bubble">Bubbles</button>
+    </nav>
+
+    <!-- 3. Donut: SHARE of the total + drop zone to COMPARE -->
+    <section class="panel share-panel">
+      <div class="panel-h"><h2>Share of population</h2></div>
+      <div class="share-body">
+        <div id="donut" class="chart"></div>
+        <div id="compare" class="compare" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 4. Bars: RANKING -->
+    <section class="panel rank-panel">
+      <div class="panel-h"><h2 id="rankTitle">Ranking</h2><span class="note" id="rankNote"></span></div>
+      <div id="bars" class="chart"></div>
+    </section>
+
+    <!-- 5. Bubble chart: UNEMPLOYMENT vs POPULATION -->
+    <section class="panel bubble-panel">
+      <div class="panel-h">
+        <h2>Bubbles</h2>
+        <div class="mini-seg" role="group" aria-label="Group bubbles">
+          <button type="button" data-bubmode="unemp" aria-pressed="true">By unemployment</button>
+          <button type="button" data-bubmode="region" aria-pressed="false">By region</button>
+        </div>
+      </div>
+      <div id="bubbles" class="chart"></div>
+    </section>
+
+    <!-- 6. Story bar -->
+    <footer class="story" id="story"></footer>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <svg id="dragLayer" aria-hidden="true"></svg>
+
+  <!-- Classic script + dynamic import(): works with Live Server AND when the file is opened directly -->
+  <script src="js/app.js" defer></script>
+</body>
+</html>

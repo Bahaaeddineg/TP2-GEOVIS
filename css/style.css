@@ -1,0 +1,376 @@
+/* =========================================================
+   Design tokens
+   Light theme on purpose: it stays readable on a projector
+   in a lit classroom. Colour is reserved for DATA; the
+   interface itself is grey / black / white.
+   ========================================================= */
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --line: #e2e5ea;
+  --ink: #12161c;
+  --ink-2: #4b5563;
+  --ink-3: #8a929e;
+  --focus: #12161c;
+  --radius: 12px;
+  --gap: clamp(6px, 0.8vw, 14px);
+  /* Text grows with the screen: readable from the back of the room */
+  font-size: clamp(13px, calc(0.42vw + 0.5vh + 4px), 20px);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  overflow: hidden;              /* one screen, never scroll */
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+/* =========================================================
+   Layout: everything fits in the viewport (100dvh)
+   ========================================================= */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  gap: var(--gap);
+  padding: var(--gap);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.6fr) minmax(0, 0.64fr);
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.12fr) auto;
+  grid-template-areas:
+    "top   top    top"
+    "map   share  share"
+    "map   rank   bubble"
+    "story story  story";
+}
+.top { grid-area: top; }
+.map-panel { grid-area: map; }
+.share-panel { grid-area: share; }
+.rank-panel { grid-area: rank; }
+.bubble-panel { grid-area: bubble; }
+.story { grid-area: story; }
+.tabs { display: none; }
+
+/* Portrait screens (tablet, projector in portrait) */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "map map" "share share" "rank bubble" "story story";
+  }
+}
+
+/* Phones: map + ONE chart at a time (tabs) */
+@media (max-width: 599px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    grid-template-areas: "top" "map" "tabs" "panel" "story";
+  }
+  .tabs { grid-area: tabs; display: flex; }
+  .share-panel, .rank-panel, .bubble-panel { grid-area: panel; }
+  .app:not([data-tab="share"]) .share-panel,
+  .app:not([data-tab="rank"]) .rank-panel,
+  .app:not([data-tab="bubble"]) .bubble-panel { display: none; }
+}
+
+/* Short landscape screens (phone held sideways) */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .app { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .eyebrow { display: none; }
+}
+
+/* =========================================================
+   Header
+   ========================================================= */
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.1rem 0.25rem 0;
+  min-width: 0;
+}
+.titles { min-width: 0; }
+.eyebrow {
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  transition: opacity 0.25s;
+}
+h1.swap { opacity: 0; }
+.controls { display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0; }
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  background: #e6e8ec;
+  border-radius: 10px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #d5d9df;
+  background: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tool svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.tool[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 599px) {
+  .top { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  h1 { font-size: 1.3rem; }
+  .controls { justify-content: space-between; }
+  .seg { flex: 1; }
+  .seg button { flex: 1; padding: 0.45rem 0.4rem; }
+  .tool { padding: 0.45rem 0.55rem; }
+  #resetBtn { display: none; }
+}
+
+/* =========================================================
+   Panels
+   ========================================================= */
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-h {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0.8rem 0.2rem;
+  min-height: 2.1rem;
+}
+.panel-h h2 { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.note { font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart { position: relative; min-width: 0; min-height: 0; flex: 1; }
+.chart svg { display: block; position: absolute; inset: 0; overflow: visible; }
+
+/* Legend (map) */
+.legend {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.legend svg { vertical-align: middle; overflow: visible; }
+.legend .chip { display: inline-flex; align-items: center; gap: 0.3rem; }
+.legend .chip i { width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block; }
+
+/* =========================================================
+   Map
+   ========================================================= */
+.map-wrap { position: relative; flex: 1; min-height: 0; }
+#viewDiv { position: absolute; inset: 0; }
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;        /* the map stays draggable... */
+  overflow: hidden;
+}
+#overlay .sym { pointer-events: all; cursor: pointer; }   /* ...except on symbols */
+#overlay .label {
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#overlay .label .v { font-weight: 500; fill: var(--ink-2); }
+#overlay .leader { stroke: #6b7280; stroke-width: 1; }
+.credit {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.4rem;
+  margin: 0;
+  font-size: 0.62rem;
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, 0.75);
+  padding: 1px 6px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.map-wrap.lens-on { cursor: none; }
+
+/* =========================================================
+   Share panel: donut + compare tray
+   ========================================================= */
+.share-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0 0.7rem 0.7rem 0.4rem;
+}
+.donut-slice { cursor: grab; }
+.donut-slice:active { cursor: grabbing; }
+
+.compare {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  overflow: hidden;
+}
+.compare.empty {
+  border: 2px dashed #c9ced6;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.25rem;
+  color: var(--ink-3);
+  padding: 0.6rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.compare.empty b { color: var(--ink-2); font-weight: 600; }
+.compare.empty .arrow { font-size: 1.4rem; line-height: 1; }
+.compare.hot { border-color: var(--ink); background: #eef0f3; color: var(--ink); }
+.compare.full { background: #f7f8fa; border: 1px solid var(--line); padding: 0.55rem 0.65rem; gap: 0.2rem; }
+.compare.full.hot { border: 2px solid var(--ink); }
+.cmp-head { display: flex; justify-content: space-between; align-items: baseline; }
+.cmp-head b { font-size: 0.9rem; }
+.cmp-head button { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 0.78rem; padding: 0; }
+.cmp-metric { font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-top: 0.35rem; }
+.cmp-row {
+  display: grid;
+  grid-template-columns: minmax(3.5rem, 0.9fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+.cmp-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-bar { height: 0.6rem; background: #e7e9ed; border-radius: 3px; overflow: hidden; }
+.cmp-bar i { display: block; height: 100%; border-radius: 3px; transition: width 0.4s; }
+.cmp-row b { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* =========================================================
+   Bubble chart
+   ========================================================= */
+#bubbles .axis path, #bubbles .axis line { stroke: #c9ced6; }
+#bubbles .axis text { fill: var(--ink-3); }
+#bubbles .grid line { stroke: #eef0f3; }
+#bubbles .grid path { display: none; }
+.mini-seg { margin-left: auto; display: inline-flex; padding: 2px; background: #e6e8ec; border-radius: 8px; flex-shrink: 0; }
+.mini-seg button { border: 0; background: transparent; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.74rem; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.mini-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+#bubbles .bub { cursor: grab; touch-action: none; }
+#bubbles .bub:active { cursor: grabbing; }
+#bubbles .blabel { font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: rgba(255,255,255,.9); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+
+/* =========================================================
+   Story bar (no repeated text: the message lives in the title)
+   ========================================================= */
+.story {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  min-height: 2.6rem;
+}
+.story button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.story .play { background: #fff; color: var(--ink); padding: 0.35rem 0.75rem; }
+.story .dots { display: flex; gap: 0.35rem; align-items: center; }
+.story .dots button { width: 0.55rem; height: 0.55rem; padding: 0; border-radius: 99px; background: #5a5f68; transition: width 0.25s, background 0.25s; }
+.story .dots button.done { background: #a7acb4; }
+.story .dots button.cur { background: #fff; width: 1.5rem; }
+.story .count { font-size: 0.8rem; color: #b8bdc5; font-variant-numeric: tabular-nums; }
+.story .spacer { flex: 1; }
+.story .nav { background: #2a2f37; color: #fff; width: 2.1rem; height: 1.9rem; font-size: 1rem; }
+.story .ghost { background: transparent; color: #b8bdc5; padding: 0.3rem 0.5rem; font-weight: 500; font-size: 0.78rem; }
+.story .ghost[aria-pressed="true"] { color: #fff; text-decoration: underline; }
+
+/* Tabs (phone) */
+.tabs { padding: 3px; background: #e6e8ec; border-radius: 10px; }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 0.45rem; border-radius: 8px; font-weight: 600; color: var(--ink-2); }
+.app[data-tab="share"] .tabs [data-tab="share"],
+.app[data-tab="rank"] .tabs [data-tab="rank"],
+.app[data-tab="bubble"] .tabs [data-tab="bubble"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+
+/* =========================================================
+   Tooltip and drag layer
+   ========================================================= */
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  max-width: 16rem;
+}
+.tooltip b { font-size: 0.9rem; }
+.tooltip .m { color: #c9ced6; }
+#dragLayer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; overflow: visible; }
+
+/* ArcGIS UI: discreet */
+.esri-ui-corner .esri-component { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.esri-attribution { font-size: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
